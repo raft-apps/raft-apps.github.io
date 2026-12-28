@@ -292,6 +292,7 @@ legend { padding: 0; font-weight: 700; font-size: 1.125rem; }
 @media (max-width: 960px) { .wide-only { display: none; } }
 
 .foot { margin-top: 80px; border-top: 1.5px solid var(--line); padding-block: 24px 40px; color: var(--muted); font-size: .9375rem; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 
 @media (max-width: 1080px) { .hero { grid-template-columns: minmax(0, 1fr); } .display { display: none; } }
 @media (max-width: 860px) {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raft-apps.github.io/sitemap.xml

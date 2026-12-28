@@ -1,5 +1,52 @@
 # Raft
 
+**<https://raft-apps.github.io>**
+
+A shelf of free, open-source programs people made with AI, sorted in plain language. You can take a whole program, or only one tool from inside it (OCR, speech to text, object detection and others), and copy a ready-made prompt that helps your AI assistant bring it into your own project.
+
+[Versiunea în română este mai jos.](#română)
+
+- No account, no ads, 12 languages.
+- Visitors can rate each tool with stars and leave comments.
+- The list updates itself every night from GitHub. There is no server to look after and nothing to pay.
+
+## Which projects get in
+
+- they have a clear open-source licence and at least 25 stars;
+- they were created in 2025 or later, are more than 30 days old and were updated in the last 120 days;
+- there is a public sign of AI work: commits co-signed by Claude, Cursor, Copilot and others, a `CLAUDE.md` or `AGENTS.md` file, or the `vibe-coded` topic;
+- they are not about a blocked subject (adult content, piracy, cheating, trading bots and a few others).
+
+Tools are recognised automatically, so some are missed and some are wrong. Nobody reviews the code of the listed projects: check a project before you install it.
+
+## Add, remove or report a project
+
+- **Add yours:** paste its link at <https://raft-apps.github.io/#/add>. Your own project does not need 25 stars.
+- **Remove yours:** open it on the site, choose "Report a problem", then "It is my project and I want it removed".
+- Both open a GitHub issue here, which a bot answers within minutes.
+
+## Run it on your computer
+
+Open `site/index.html`. To gather the list yourself you need Python 3 and the GitHub CLI (`gh`), signed in; the scripts have no other dependencies.
+
+```
+python scripts/update.py                   # everything: gather, look for tools, rebuild the pages
+python scripts/update.py --only-build      # only rebuild the pages
+python -m unittest discover -s scripts     # tests
+```
+
+The full list is at [projects.json](https://raft-apps.github.io/data/projects.json) and the tools at [tools.json](https://raft-apps.github.io/data/tools.json).
+
+To add a language, copy `site/i18n/en.js`, translate it and add the language to `LANGUAGES` in `site/app.js`.
+
+## Licence
+
+The code of this site is under the [MIT licence](LICENSE). The listed projects belong to their authors, each under its own licence. The site was written with Claude Code.
+
+---
+
+# Română
+
 Un raft cu programe gratuite, open source, la care s-a lucrat cu AI. Site-ul este format din fișiere simple, fără server propriu și fără costuri. Doar steluțele și comentariile stau într-o bază de date gratuită (Firebase).
 
 ## Cum îl vezi
@@ -89,3 +136,7 @@ Limba contează doar la instrumentele care lucrează cu text sau voce: OCR, voce
 | `data/` | Fișiere intermediare |
 
 Pentru o limbă nouă: copiază `site/i18n/en.js`, tradu textele și adaugă limba în `LANGUAGES` din `site/app.js`.
+
+## Licența
+
+Codul acestui site are [licența MIT](LICENSE): oricine îl poate folosi și modifica. Proiectele din listă aparțin autorilor lor, fiecare cu licența lui.

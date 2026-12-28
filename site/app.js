@@ -806,7 +806,9 @@
       h("select", { class: "field", "aria-label": T.language, onchange: (e) => setLanguage(e.target.value, true) },
         Object.entries(LANGUAGES).map(([id, label]) => h("option", { value: id, lang: id, selected: id === lang }, label)))));
     const date = DATA.updated ? new Date(DATA.updated).toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }) : "";
-    $("foot").replaceChildren(h("p", {}, fill(T.footer, { date })), h("p", {}, h("a", { href: "#/add" }, T.submit)));
+    $("foot").replaceChildren(h("p", {}, fill(T.footer, { date })), h("p", {}, T.privacy),
+      h("p", { class: "foot-links" }, h("a", { href: "#/add" }, T.submit),
+        DATA.home && h("a", { href: "https://github.com/" + DATA.home, target: "_blank", rel: "noopener noreferrer" }, T.siteCode)));
   }
 
   let lastAddress = null;
@@ -835,7 +837,7 @@
     if (chosen) chips.scrollLeft = chosen.offsetLeft - chips.offsetLeft - (chips.clientWidth - chosen.offsetWidth) / 2;
 
     const heading = $("main").querySelector("h1");
-    document.title = address.length > 1 && heading ? heading.textContent + " · " + NAME : NAME;
+    document.title = address.length > 1 && heading ? heading.textContent + " · " + NAME : NAME + " · " + T.heroTitle;
     const place = address + (state.t || "");
     if (lastAddress !== null && lastAddress !== place) {
       scrollTo(0, 0);
