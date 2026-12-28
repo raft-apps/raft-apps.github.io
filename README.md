@@ -56,7 +56,7 @@ python -m unittest discover -s scripts     # verificări
 - Datele de lucru dintre o noapte și alta stau în release-ul `working-data`.
 - Etichetele `hide` și `keep` se pun pe raportări, din pagina Issues.
 
-Steluțele și comentariile apar pe site abia după ce există baza de date: în [consola Firebase](https://console.firebase.google.com) se creează un proiect pe planul gratuit Spark (nu cere card), se pornește autentificarea „Anonymous”, se creează o Realtime Database și se lipesc regulile din `scripts/firebase-rules.json`. Adresa bazei și cheia web se scriu în `settings.json`; cheia este publică prin natura ei, protecția o fac regulile.
+Steluțele și comentariile stau în proiectul Firebase `raft`, pe planul gratuit Spark, cu autentificarea „Anonymous” pornită. Regulile bazei sunt cele din `scripts/firebase-rules.json`; dacă le schimbi, se lipesc din nou în [consola Firebase](https://console.firebase.google.com), la Realtime Database → Rules. Adresa bazei și cheia web sunt în `settings.json`. Cheia este publică prin natura ei: protecția o fac regulile. Dacă golești cele două valori, steluțele și comentariile se ascund de pe site.
 
 ## Ce proiecte intră
 

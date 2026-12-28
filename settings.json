@@ -1,6 +1,6 @@
 {
   "firebase": {
-    "database": "",
-    "key": ""
+    "database": "https://raft-e5eaa-default-rtdb.europe-west1.firebasedatabase.app",
+    "key": "AIzaSyDmF6rLrTGAQRsbvijXRVYIe57vk84NNlw"
   }
 }
