@@ -1,0 +1,57 @@
+{
+  "rules": {
+    "votes": {
+      ".read": true,
+      "$tool": {
+        "$voter": {
+          ".write": "auth !== null && auth.uid === $voter && $tool.length < 180 && $tool.matches(/^[a-z0-9-]+:[a-z0-9_,-]+:[a-z0-9-]+$/)",
+          ".validate": "newData.hasChildren(['stars', 'at'])",
+          "stars": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5 && newData.val() % 1 === 0"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "comments": {
+      ".read": true,
+      "$project": {
+        "$voter": {
+          ".write": "auth !== null && auth.uid === $voter && $project.length < 150 && $project.matches(/^[a-z0-9-]+:[a-z0-9_,-]+$/)",
+          ".validate": "newData.hasChildren(['text', 'lang', 'at'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 700"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 40"
+          },
+          "lang": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z]$/)"
+          },
+          "at": {
+            ".validate": "newData.val() === now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "reports": {
+      ".read": true,
+      "$project": {
+        "$author": {
+          "$voter": {
+            ".write": "auth !== null && auth.uid === $voter && root.child('comments').child($project).child($author).exists()",
+            ".validate": "newData.val() === true"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+# Runs every night: collects the projects, builds the pages and publishes them.
+# In between, every four hours, it only brings in new stars and comments.
+# It uses only tools that are already on GitHub's machines (git, gh, python),
+# so there are no add-ons that need upgrading later.
+name: Update the site
+
+on:
+  schedule:
+    - cron: "23 3 * * *"
+    - cron: "41 1,6,10,14,18,22 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/**", "settings.json"]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ONLY_BUILD: ${{ (github.event_name == 'push' || startsWith(github.event.schedule, '41 ')) && '--only-build' || '' }}
+    steps:
+      - name: Get the files
+        run: |
+          gh auth setup-git
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --quiet --depth 20 "https://github.com/$GITHUB_REPOSITORY" .
+
+      - name: Get yesterday's working data
+        run: |
+          if gh release download working-data --pattern state.tar.gz --dir "$RUNNER_TEMP"; then
+            tar -xzf "$RUNNER_TEMP/state.tar.gz"
+          else
+            echo "::warning::No saved data, starting from nothing. Tools come back within a few days."
+          fi
+
+      - name: Check the rules
+        run: python3 -m unittest discover -s scripts
+
+      - name: Answer requests that were missed
+        if: github.event_name != 'push'
+        run: python3 scripts/answer.py || echo "::warning::Some requests were not answered; they are tried again tomorrow."
+
+      - name: Update
+        run: python3 scripts/update.py $ONLY_BUILD
+
+      - name: Keep the working data for tomorrow
+        run: |
+          if [ -n "$ONLY_BUILD" ] && [ -f "$RUNNER_TEMP/state.tar.gz" ]; then echo "Already saved last night."; exit 0; fi
+          tar -czf "$RUNNER_TEMP/state.tar.gz" data/raw.json data/cache.json data/visitors.json data/scan site/data
+          gh release view working-data > /dev/null 2>&1 || gh release create working-data --prerelease \
+            --title "Working data" --notes "Used by the nightly update. There is nothing to download here."
+          upload() { gh release upload working-data "$RUNNER_TEMP/state.tar.gz" --clobber; }
+          upload || { sleep 30; upload; } || { sleep 120; upload; }
+
+      # The list is saved once a week. GitHub also stops nightly runs in
+      # repositories where nothing happens for 60 days; this keeps them going.
+      - name: Save the list of projects
+        run: |
+          git add data/list.csv
+          last=$(git log -1 --format=%ct -- data/list.csv)
+          if [ $(( $(date +%s) - ${last:-0} )) -gt 518400 ] && ! git diff --cached --quiet; then
+            git commit --quiet --message "List of projects, $(date -u +%F)"
+            git pull --quiet --rebase
+            git push --quiet
+          fi
+
+      - name: Publish
+        run: |
+          cp -r site "$RUNNER_TEMP/pages"
+          cd "$RUNNER_TEMP/pages"
+          touch .nojekyll
+          git init --quiet --initial-branch=gh-pages
+          git add --all
+          git commit --quiet --message "Site of $(date -u +%F)"
+          git push --quiet --force "https://github.com/$GITHUB_REPOSITORY" gh-pages
+          gh api --silent -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

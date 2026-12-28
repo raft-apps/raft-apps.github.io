@@ -1,0 +1,91 @@
+# Raft
+
+Un raft cu programe gratuite, open source, la care s-a lucrat cu AI. Site-ul este format din fișiere simple, fără server propriu și fără costuri. Doar steluțele și comentariile stau într-o bază de date gratuită (Firebase).
+
+## Cum îl vezi
+
+Online, la <https://raft-apps.github.io>, sau pe calculatorul tău: deschide `site/index.html` cu dublu clic.
+
+Site-ul are două părți:
+
+- **Programe**: proiecte întregi, pe categorii.
+- **Instrumente**: părți pe care le poți lua dintr-un program (OCR, detectare de obiecte, voce în text și altele), cu scopul lor (facturi, cărți, ședințe) și fișierele din cod în care se află.
+
+Din listă se pot copia mai multe instrumente odată. Când mai multe fac același lucru, textul îi cere AI-ului să le compare cu proiectul tău și să aleagă singur.
+
+## Ce se întâmplă singur
+
+După publicare, GitHub rulează gratuit doi pași:
+
+- **`update.yml`**: în fiecare noapte adună proiectele, reface paginile și le publică. La fiecare câteva ore aduce și steluțele și comentariile noi. Dacă lipsesc brusc peste 30% din proiecte, se oprește și rămâne site-ul de ieri.
+- **`answers.yml`**: răspunde în câteva minute la „Adaugă proiectul tău” și „Raportează”, în limba celui care a trimis.
+
+Ce poți face tu, dar nu ești obligat:
+
+- pui eticheta `hide` pe o raportare: proiectul dispare; eticheta `keep`: rămâne, orice s-ar raporta;
+- ștergi un comentariu direct din consola Firebase.
+
+Regulile robotului:
+
+| Situație | Ce face |
+|---|---|
+| Autorul își trimite proiectul | Intră dacă are licență, descriere și este actualizat; nu are nevoie de 25 de stele |
+| Altcineva propune un proiect | Intră doar dacă este din 2025 încoace și se vede public că a fost făcut cu AI |
+| Proiect mai nou de 30 de zile | Este acceptat și apare singur când împlinește 30 de zile |
+| Autorul cere scoaterea | Dispare la următoarea actualizare |
+| Trei oameni diferiți raportează un proiect | Este ascuns (conturile GitHub mai noi de 90 de zile nu se numără) |
+| Comentariu cu link, e-mail, telefon sau insulte | Nu apare |
+| Trei oameni diferiți raportează un comentariu | Este ascuns |
+| Multe steluțe deodată | Se numără cel mult 20 pe zi pentru un instrument |
+
+Fără conturi, voturile repetate și comentariile urâte pot fi limitate, nu oprite de tot.
+
+## Cum rulezi totul pe calculatorul tău
+
+Ai nevoie de Python și de GitHub CLI (`gh`), conectat la contul tău.
+
+```
+python scripts/update.py                   # tot: adună, caută instrumentele, reface paginile
+python scripts/update.py --only-build      # doar reface paginile, după o modificare
+python -m unittest discover -s scripts     # verificări
+```
+
+## Cum este publicat
+
+- Site-ul se află la <https://raft-apps.github.io>, din ramura `gh-pages`, pe care o reface `update.yml`.
+- Datele de lucru dintre o noapte și alta stau în release-ul `working-data`.
+- Etichetele `hide` și `keep` se pun pe raportări, din pagina Issues.
+
+Steluțele și comentariile apar pe site abia după ce există baza de date: în [consola Firebase](https://console.firebase.google.com) se creează un proiect pe planul gratuit Spark (nu cere card), se pornește autentificarea „Anonymous”, se creează o Realtime Database și se lipesc regulile din `scripts/firebase-rules.json`. Adresa bazei și cheia web se scriu în `settings.json`; cheia este publică prin natura ei, protecția o fac regulile.
+
+## Ce proiecte intră
+
+- au o licență open source clară și cel puțin 25 de stele;
+- au fost create din 2025 încoace, sunt mai vechi de 30 de zile și au fost actualizate în ultimele 120 de zile;
+- există un semn public că s-a lucrat cu AI: modificări semnate de Claude, Cursor, Copilot etc., un fișier `CLAUDE.md` sau `AGENTS.md`, ori eticheta `vibe-coded`;
+- nu țin de subiectele blocate (conținut pentru adulți, piraterie, trișat, boți de tranzacționare și altele).
+
+Regulile sunt la începutul fișierelor `scripts/fetch.py` și `scripts/build.py`. Codul proiectelor nu este verificat, iar site-ul spune asta pe fiecare pagină.
+
+## Cum sunt recunoscute instrumentele
+
+Un instrument apare doar dacă există o dovadă: proiectul folosește o bibliotecă cunoscută pentru el, autorul îl numește în descriere sau etichete, ori README-ul îl numește de cel puțin două ori și există fișiere de cod cu numele lui. Recunoașterea este automată, deci poate greși sau rata ceva. Regulile sunt în `scripts/tools.py`.
+
+Limba contează doar la instrumentele care lucrează cu text sau voce: OCR, voce în text, citire cu voce tare și traducere. Un OCR făcut pentru chineză este ascuns celor care caută pentru română, iar un buton îl poate arăta. Detectarea obiectelor, decuparea fundalului și celelalte apar din orice aplicație, indiferent de limba ei.
+
+## Unde e fiecare lucru
+
+| Loc | Ce conține |
+|---|---|
+| `site/` | Site-ul care va fi publicat |
+| `site/i18n/` | Textele, câte un fișier pentru fiecare limbă |
+| `site/data/projects.json` | Lista completă, ușor de citit de un AI |
+| `site/data/tools.json` | Instrumentele găsite în fiecare proiect |
+| `site/data/comments.json` | Comentariile care au trecut de filtre |
+| `scripts/` | Adunarea, filtrarea, robotul de răspunsuri și verificările |
+| `.github/workflows/` | Pașii care rulează singuri pe GitHub |
+| `data/requests.json` | Proiecte adăugate, ascunse sau păstrate la cerere |
+| `settings.json` | Adresa bazei de date pentru steluțe și comentarii |
+| `data/` | Fișiere intermediare |
+
+Pentru o limbă nouă: copiază `site/i18n/en.js`, tradu textele și adaugă limba în `LANGUAGES` din `site/app.js`.

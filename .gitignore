@@ -1,0 +1,9 @@
+# Made by the scripts; the nightly update keeps its own copy.
+data/raw.json
+data/cache.json
+data/visitors.json
+data/scan/
+site/data/
+*.part
+__pycache__/
+.claude/

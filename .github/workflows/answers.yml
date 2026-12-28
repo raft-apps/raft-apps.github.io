@@ -1,0 +1,33 @@
+# Answers "add my project" and "report" within a few minutes.
+name: Answer requests
+
+on:
+  issues:
+    types: [opened, edited, reopened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+# One at a time. Every run looks at all open requests, so none is lost.
+concurrency:
+  group: answers
+  cancel-in-progress: false
+
+jobs:
+  answer:
+    if: startsWith(github.event.issue.title, 'Add:') || startsWith(github.event.issue.title, 'Report:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Get the files
+        run: |
+          gh auth setup-git
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --quiet --depth 20 "https://github.com/$GITHUB_REPOSITORY" .
+
+      - name: Answer
+        run: python3 scripts/answer.py
